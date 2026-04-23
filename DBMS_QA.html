@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DBMS Viva – Q&A</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #faf7f2;
+  --surface:  #ffffff;
+  --card-bg:  #ffffff;
+  --ink:      #1a1208;
+  --muted:    #7a6f60;
+  --border:   #e8e0d5;
+  --accent:   #c8410a;
+  --accent2:  #1a6b3c;
+  --accent3:  #1e4b8f;
+  --accent4:  #7c2d8e;
+  --tag-bg:   #f3ede4;
+  --ans-bg:   #f0faf4;
+  --ans-bdr:  #1a6b3c;
+  --shadow:   0 2px 12px rgba(26,18,8,.08);
+  --shadow-lg:0 8px 40px rgba(26,18,8,.13);
+}
+*, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--ink);
+  color: #fff;
+  padding: 52px 40px 44px;
+  position: relative;
+  overflow: hidden;
+}
+header::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle 500px at 80% 50%, rgba(200,65,10,.18) 0%, transparent 70%),
+    radial-gradient(circle 300px at 10% 80%, rgba(26,107,60,.15) 0%, transparent 60%);
+}
+.hdr { max-width: 1100px; margin: 0 auto; position: relative; }
+.eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.55);
+  margin-bottom: 14px;
+}
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(32px, 5vw, 58px);
+  font-weight: 900;
+  line-height: 1.08;
+  color: #fff;
+  margin-bottom: 12px;
+}
+h1 em { color: #f4a261; font-style: normal; }
+.sub-line { color: rgba(255,255,255,.55); font-size: 15px; font-weight: 300; }
+.stats {
+  display: flex; gap: 28px; margin-top: 28px; flex-wrap: wrap;
+}
+.stat {
+  display: flex; flex-direction: column;
+  border-left: 2px solid rgba(255,255,255,.2);
+  padding-left: 14px;
+}
+.stat-n {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px; font-weight: 700;
+  color: #f4a261;
+}
+.stat-l { font-size: 12px; color: rgba(255,255,255,.45); letter-spacing: .05em; }
+
+/* ── FILTER BAR ── */
+.filter-wrap {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(26,18,8,.06);
+  padding: 0 40px;
+}
+.filter-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; gap: 6px; align-items: center;
+  overflow-x: auto; scrollbar-width: none;
+  padding: 10px 0;
+}
+.filter-inner::-webkit-scrollbar { display: none; }
+.filter-btn {
+  flex-shrink: 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px; font-weight: 500;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .2s;
+}
+.filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+.filter-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+/* ── SEARCH ── */
+.search-wrap { max-width: 1100px; margin: 28px auto 0; padding: 0 40px; }
+.search-box {
+  width: 100%;
+  padding: 13px 18px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  outline: none;
+  transition: border-color .2s;
+}
+.search-box:focus { border-color: var(--accent); }
+.search-box::placeholder { color: var(--muted); }
+
+/* ── GRID ── */
+main { max-width: 1100px; margin: 0 auto; padding: 28px 40px 80px; }
+.count-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; color: var(--muted);
+  margin-bottom: 18px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 18px;
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--card-bg);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: box-shadow .25s, transform .25s;
+  display: flex; flex-direction: column;
+}
+.card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+
+.card-top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.q-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--muted);
+}
+.topic-pill {
+  font-size: 11px; font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  letter-spacing: .03em;
+}
+.pill-er      { background: #fff0e8; color: #c8410a; }
+.pill-rel     { background: #e8f0ff; color: var(--accent3); }
+.pill-norm    { background: #f0e8ff; color: var(--accent4); }
+.pill-ddl     { background: #fff8e8; color: #8c6200; }
+.pill-dml     { background: #e8fff4; color: var(--accent2); }
+.pill-query   { background: #ffe8ee; color: #a01040; }
+.pill-agg     { background: #e8f8ff; color: #006080; }
+.pill-trig    { background: #fff0f8; color: #80006b; }
+.pill-proc    { background: #f4ffe8; color: #3d6e00; }
+.pill-cursor  { background: #e8f4ff; color: #004080; }
+
+.q-body { padding: 16px 18px 14px; flex: 1; }
+.question {
+  font-size: 15px; font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+/* Answer toggle */
+.toggle-btn {
+  display: flex; align-items: center; gap: 8px;
+  margin: 10px 18px 0;
+  padding: 8px 14px;
+  background: var(--tag-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px; font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all .2s;
+  width: calc(100% - 36px);
+  text-align: left;
+}
+.toggle-btn:hover { background: #ecdfd0; color: var(--ink); }
+.toggle-btn .arrow {
+  margin-left: auto;
+  display: inline-block;
+  transition: transform .25s;
+  font-size: 10px;
+}
+.toggle-btn.open { background: var(--ans-bg); color: var(--accent2); border-color: #a8d8b8; }
+.toggle-btn.open .arrow { transform: rotate(180deg); }
+
+.answer {
+  display: none;
+  margin: 10px 18px 18px;
+  padding: 14px 16px;
+  background: var(--ans-bg);
+  border-left: 3px solid var(--ans-bdr);
+  border-radius: 0 8px 8px 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #1a3020;
+  animation: slideDown .2s ease;
+}
+.answer.visible { display: block; }
+@keyframes slideDown { from { opacity:0; transform: translateY(-6px); } to { opacity:1; transform:none; } }
+.answer code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  background: rgba(26,107,60,.08);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: #0d4020;
+}
+.answer strong { color: var(--ink); }
+.answer ul { padding-left: 18px; }
+.answer li { margin-bottom: 4px; }
+
+/* hidden card */
+.card.hidden { display: none; }
+
+/* ── EMPTY STATE ── */
+.empty { text-align: center; padding: 60px 20px; color: var(--muted); display: none; }
+.empty.show { display: block; }
+
+/* ── FOOTER ── */
+footer {
+  text-align: center; padding: 30px;
+  color: var(--muted); font-size: 12px;
+  border-top: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+@media (max-width: 600px) {
+  header, .search-wrap, main { padding-left: 20px; padding-right: 20px; }
+  .filter-wrap { padding: 0 20px; }
+  .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr">
+    <div class="eyebrow"> B.Tech CSE · DBMS Lab</div>
+    <h1>Viva <em>Questions</em><br>&amp; Answers</h1>
+    <p class="sub-line">Tap any card to reveal the answer · All 10 experiment topics covered</p>
+    <div class="stats">
+      <div class="stat"><span class="stat-n" id="totalCount">60</span><span class="stat-l">Total Questions</span></div>
+      <div class="stat"><span class="stat-n">10</span><span class="stat-l">Topics</span></div>
+      <div class="stat"><span class="stat-n">★</span><span class="stat-l">Exam Ready</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="filter-wrap">
+  <div class="filter-inner">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="er">ER Model</button>
+    <button class="filter-btn" data-filter="rel">Relational Model</button>
+    <button class="filter-btn" data-filter="norm">Normalization</button>
+    <button class="filter-btn" data-filter="ddl">DDL</button>
+    <button class="filter-btn" data-filter="dml">DML</button>
+    <button class="filter-btn" data-filter="query">Queries / Joins</button>
+    <button class="filter-btn" data-filter="agg">Aggregate / Views</button>
+    <button class="filter-btn" data-filter="trig">Triggers</button>
+    <button class="filter-btn" data-filter="proc">Procedures</button>
+    <button class="filter-btn" data-filter="cursor">Cursors</button>
+  </div>
+</div>
+
+<div class="search-wrap">
+  <input class="search-box" type="text" id="searchBox" placeholder="🔍  Search questions...">
+</div>
+
+<main>
+  <div class="count-label" id="countLabel">Showing 60 questions</div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="emptyState">No questions match your search.</div>
+</main>
+
+<footer>DBMS Viva Prep · All the best for your exam! 🎓</footer>
+
+<script>
+const questions = [
+  // ── ER MODEL ──────────────────────────────────
+  { topic:"er", pill:"pill-er", label:"ER Model",
+    q:"What is an Entity-Relationship (ER) model?",
+    a:"The ER model is a high-level conceptual data model proposed by <strong>Peter Chen in 1976</strong>. It represents the logical structure of a database using <strong>Entities</strong> (objects), <strong>Attributes</strong> (properties), and <strong>Relationships</strong> (associations). It is used in the database design phase before actual table creation." },
+
+  { topic:"er", pill:"pill-er", label:"ER Model",
+    q:"What is the difference between an entity and an attribute?",
+    a:"An <strong>Entity</strong> is a real-world object with an independent existence (e.g., Student, Employee). An <strong>Attribute</strong> is a property or characteristic of an entity (e.g., Name, RollNo). Entities are represented by rectangles, attributes by ellipses in ER diagrams." },
+
+  { topic:"er", pill:"pill-er", label:"ER Model",
+    q:"What is a weak entity? Give an example.",
+    a:"A <strong>Weak Entity</strong> does not have a primary key of its own and depends on a <strong>strong (owner) entity</strong> for its existence. It is represented by a <strong>double rectangle</strong>. Example: <em>Dependent</em> is a weak entity that depends on <em>Employee</em>. The weak entity uses a <strong>partial key</strong> (discriminator) along with the owner's PK to form a unique identifier." },
+
+  { topic:"er", pill:"pill-er", label:"ER Model",
+    q:"What are the different types of attributes in an ER diagram?",
+    a:"<ul><li><strong>Simple:</strong> Atomic, cannot be divided (e.g., Age)</li><li><strong>Composite:</strong> Can be divided into sub-parts (e.g., Name → First, Last)</li><li><strong>Multi-valued:</strong> Can have multiple values (e.g., Phone numbers) — shown by double ellipse</li><li><strong>Derived:</strong> Computed from other attributes (e.g., Age from DOB) — shown by dashed ellipse</li><li><strong>Key Attribute:</strong> Uniquely identifies entity — shown by underlined ellipse</li></ul>" },
+
+  { topic:"er", pill:"pill-er", label:"ER Model",
+    q:"What are the cardinality ratios in a relationship?",
+    a:"Cardinality defines how many instances of one entity relate to another:<ul><li><strong>1:1</strong> – One entity instance ↔ one other (e.g., Person–Passport)</li><li><strong>1:N</strong> – One entity instance ↔ many others (e.g., Department–Employees)</li><li><strong>M:N</strong> – Many ↔ many (e.g., Students–Courses)</li></ul>" },
+
+  { topic:"er", pill:"pill-er", label:"ER Model",
+    q:"What is participation constraint? Differentiate total and partial participation.",
+    a:"Participation constraint specifies whether all or only some entity instances participate in a relationship.<ul><li><strong>Total Participation</strong> (double line): Every entity instance <em>must</em> participate. E.g., every Employee must work in a Department.</li><li><strong>Partial Participation</strong> (single line): Only some instances participate. E.g., not every Employee manages a Department.</li></ul>" },
+
+  // ── RELATIONAL MODEL ──────────────────────────
+  { topic:"rel", pill:"pill-rel", label:"Relational Model",
+    q:"Who proposed the relational model and what is it?",
+    a:"<strong>E.F. Codd</strong> proposed the Relational Model in 1970. It organizes data into <strong>relations (tables)</strong> consisting of rows (tuples) and columns (attributes). The model is based on mathematical set theory and first-order predicate logic." },
+
+  { topic:"rel", pill:"pill-rel", label:"Relational Model",
+    q:"Differentiate between Primary Key, Candidate Key, and Super Key.",
+    a:"<ul><li><strong>Super Key:</strong> Any set of attributes that uniquely identifies a tuple (may have extra attributes)</li><li><strong>Candidate Key:</strong> A minimal super key — no attribute can be removed</li><li><strong>Primary Key:</strong> The chosen candidate key used to uniquely identify tuples; cannot be NULL</li></ul>Every primary key is a candidate key, and every candidate key is a super key." },
+
+  { topic:"rel", pill:"pill-rel", label:"Relational Model",
+    q:"What is a Foreign Key? What is referential integrity?",
+    a:"A <strong>Foreign Key</strong> is an attribute (or set) in one relation that refers to the <strong>Primary Key</strong> of another relation. <strong>Referential Integrity</strong> ensures that a foreign key value must either match an existing primary key value in the referenced table or be NULL. This prevents orphan records." },
+
+  { topic:"rel", pill:"pill-rel", label:"Relational Model",
+    q:"What is the difference between degree and cardinality of a relation?",
+    a:"<ul><li><strong>Degree:</strong> The number of <em>attributes (columns)</em> in a relation.</li><li><strong>Cardinality:</strong> The number of <em>tuples (rows)</em> in a relation.</li></ul>Example: A Student table with 5 columns and 100 rows has degree 5 and cardinality 100." },
+
+  { topic:"rel", pill:"pill-rel", label:"Relational Model",
+    q:"What are the basic relational algebra operations?",
+    a:"<ul><li><strong>σ (Select):</strong> Filter rows by condition</li><li><strong>π (Project):</strong> Select specific columns</li><li><strong>∪ (Union):</strong> All tuples from two relations</li><li><strong>− (Difference):</strong> Tuples in R1 but not R2</li><li><strong>× (Cartesian Product):</strong> All combinations</li><li><strong>⋈ (Join):</strong> Combine based on a condition</li><li><strong>ρ (Rename):</strong> Rename relation or attributes</li></ul>" },
+
+  { topic:"rel", pill:"pill-rel", label:"Relational Model",
+    q:"What is the difference between a relation and a relationship?",
+    a:"A <strong>Relation</strong> is a table in a relational database (e.g., the Student table). A <strong>Relationship</strong> is an association between two or more entities in an ER diagram (e.g., Student <em>Enrolls</em> in Course). Relations store data; relationships model associations." },
+
+  // ── NORMALIZATION ─────────────────────────────
+  { topic:"norm", pill:"pill-norm", label:"Normalization",
+    q:"What is normalization? Why is it needed?",
+    a:"<strong>Normalization</strong> is the process of organizing a database to reduce <strong>data redundancy</strong> and improve <strong>data integrity</strong> by decomposing tables. It is needed to eliminate:<ul><li><strong>Insertion Anomaly</strong> – can't insert without unrelated data</li><li><strong>Deletion Anomaly</strong> – deletion removes unintended data</li><li><strong>Update Anomaly</strong> – update must be done in many places</li></ul>" },
+
+  { topic:"norm", pill:"pill-norm", label:"Normalization",
+    q:"What is 1NF? Give an example of a table not in 1NF.",
+    a:"A table is in <strong>First Normal Form (1NF)</strong> if: all attribute values are <strong>atomic</strong> (no multi-valued or composite values), there are no repeating groups, and each row is unique. <br><br><strong>Not in 1NF:</strong> Student(RollNo, Name, Phones) where Phones = '9999, 8888' — multiple phone numbers in one cell violates atomicity." },
+
+  { topic:"norm", pill:"pill-norm", label:"Normalization",
+    q:"What is 2NF? What is partial dependency?",
+    a:"A table is in <strong>2NF</strong> if it is in 1NF and has <strong>no partial dependency</strong>. A partial dependency occurs when a non-key attribute depends on only <em>part</em> of a composite primary key.<br><br>Example: In Enrollment(RollNo, CourseID, CourseName, Marks) — CourseName depends only on CourseID, not the full key (RollNo, CourseID). This is a partial dependency. Fix: separate into Enrollment(RollNo, CourseID, Marks) and Course(CourseID, CourseName)." },
+
+  { topic:"norm", pill:"pill-norm", label:"Normalization",
+    q:"What is 3NF? What is transitive dependency?",
+    a:"A table is in <strong>3NF</strong> if it is in 2NF and has <strong>no transitive dependency</strong>. A transitive dependency occurs when a non-key attribute depends on another non-key attribute.<br><br>Example: Student(RollNo, Name, ZipCode, City) — City depends on ZipCode (non-key), not directly on RollNo. Fix: Student(RollNo, Name, ZipCode) and Zip(ZipCode, City)." },
+
+  { topic:"norm", pill:"pill-norm", label:"Normalization",
+    q:"What is BCNF? How is it different from 3NF?",
+    a:"<strong>BCNF (Boyce-Codd Normal Form)</strong> is a stronger version of 3NF. A relation is in BCNF if for every functional dependency X → Y, X must be a <strong>super key</strong>.<br>Difference: 3NF allows non-key attributes to determine other attributes if the determinant is part of a candidate key. BCNF does not allow this. Every BCNF relation is in 3NF but not vice versa." },
+
+  { topic:"norm", pill:"pill-norm", label:"Normalization",
+    q:"What is a functional dependency?",
+    a:"A <strong>Functional Dependency</strong> X → Y means the value of attribute X <em>uniquely determines</em> the value of attribute Y. If two tuples have the same X value, they must have the same Y value.<br>Example: RollNo → Name means knowing the RollNo uniquely determines the student's Name." },
+
+  // ── DDL ───────────────────────────────────────
+  { topic:"ddl", pill:"pill-ddl", label:"DDL",
+    q:"What is DDL? Name the DDL commands.",
+    a:"<strong>DDL (Data Definition Language)</strong> commands define and manage the structure of database objects. DDL commands are <strong>auto-committed</strong> — they cannot be rolled back.<br>Commands: <code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>, <code>TRUNCATE</code>, <code>RENAME</code>" },
+
+  { topic:"ddl", pill:"pill-ddl", label:"DDL",
+    q:"What is the difference between DROP and TRUNCATE?",
+    a:"<ul><li><strong>DROP TABLE:</strong> Removes the table completely — both structure and data are deleted. Cannot be rolled back.</li><li><strong>TRUNCATE TABLE:</strong> Removes all rows but <em>keeps</em> the table structure intact. Also auto-committed and faster than DELETE.</li></ul>TRUNCATE resets identity/auto-increment counters; DROP removes the object entirely." },
+
+  { topic:"ddl", pill:"pill-ddl", label:"DDL",
+    q:"What constraints can be applied on a column in SQL?",
+    a:"<ul><li><strong>PRIMARY KEY:</strong> Unique + NOT NULL</li><li><strong>FOREIGN KEY:</strong> Referential link to another table</li><li><strong>NOT NULL:</strong> Value cannot be null</li><li><strong>UNIQUE:</strong> All values must be distinct</li><li><strong>CHECK:</strong> Value must satisfy a condition</li><li><strong>DEFAULT:</strong> Assigns a default value</li></ul>" },
+
+  { topic:"ddl", pill:"pill-ddl", label:"DDL",
+    q:"What does the ALTER TABLE command do?",
+    a:"<code>ALTER TABLE</code> modifies the structure of an existing table without deleting it. You can:<ul><li><strong>ADD</strong> a new column</li><li><strong>MODIFY</strong> a column's data type or size</li><li><strong>DROP COLUMN</strong> — remove a column</li><li><strong>ADD/DROP CONSTRAINT</strong></li><li><strong>RENAME COLUMN</strong></li></ul>" },
+
+  { topic:"ddl", pill:"pill-ddl", label:"DDL",
+    q:"What is the use of ON DELETE CASCADE in a foreign key?",
+    a:"<code>ON DELETE CASCADE</code> is a referential action. When a row in the <strong>parent (referenced)</strong> table is deleted, all corresponding rows in the <strong>child (referencing)</strong> table are <em>automatically deleted</em>. This maintains referential integrity automatically without requiring manual deletion of child rows." },
+
+  // ── DML ───────────────────────────────────────
+  { topic:"dml", pill:"pill-dml", label:"DML",
+    q:"What is DML? Name the DML commands.",
+    a:"<strong>DML (Data Manipulation Language)</strong> commands are used to manipulate data in tables. DML operations are <strong>not auto-committed</strong> and can be rolled back.<br>Commands: <code>INSERT</code>, <code>SELECT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>MERGE</code>" },
+
+  { topic:"dml", pill:"pill-dml", label:"DML",
+    q:"What is the difference between DELETE and TRUNCATE?",
+    a:"<ul><li><strong>DELETE:</strong> DML command. Removes specific rows using WHERE clause. Can be rolled back. Fires triggers. Slower for large tables.</li><li><strong>TRUNCATE:</strong> DDL command. Removes ALL rows. Cannot be rolled back. Does not fire row-level triggers. Much faster.</li></ul>" },
+
+  { topic:"dml", pill:"pill-dml", label:"DML",
+    q:"What are COMMIT, ROLLBACK, and SAVEPOINT?",
+    a:"These are <strong>TCL (Transaction Control Language)</strong> commands:<ul><li><strong>COMMIT:</strong> Permanently saves all DML changes in the current transaction</li><li><strong>ROLLBACK:</strong> Undoes all changes since the last COMMIT</li><li><strong>SAVEPOINT sp1:</strong> Sets a named checkpoint; <code>ROLLBACK TO sp1</code> undoes only changes after that point</li></ul>" },
+
+  { topic:"dml", pill:"pill-dml", label:"DML",
+    q:"What is the use of the LIKE operator in SQL?",
+    a:"The <strong>LIKE</strong> operator is used for <strong>pattern matching</strong> in a WHERE clause. Wildcards:<ul><li><code>%</code> — matches any sequence of characters (including none)</li><li><code>_</code> — matches exactly one character</li></ul>Examples: <code>WHERE Name LIKE 'A%'</code> finds names starting with A; <code>LIKE '_avi'</code> matches 'Ravi', 'Kavi' etc." },
+
+  { topic:"dml", pill:"pill-dml", label:"DML",
+    q:"What is the difference between WHERE and HAVING?",
+    a:"<ul><li><strong>WHERE:</strong> Filters <em>individual rows</em> <strong>before</strong> grouping. Cannot use aggregate functions.</li><li><strong>HAVING:</strong> Filters <em>grouped results</em> <strong>after</strong> GROUP BY. Can use aggregate functions.</li></ul>Example: <code>WHERE CGPA > 7</code> filters students first, then <code>HAVING COUNT(*) > 5</code> filters branches with more than 5 remaining students." },
+
+  // ── QUERIES / JOINS ───────────────────────────
+  { topic:"query", pill:"pill-query", label:"Queries / Joins",
+    q:"What are the different types of JOINs in SQL?",
+    a:"<ul><li><strong>INNER JOIN:</strong> Returns only matching rows from both tables</li><li><strong>LEFT JOIN:</strong> All rows from left + matching from right (NULL if no match)</li><li><strong>RIGHT JOIN:</strong> All rows from right + matching from left</li><li><strong>FULL OUTER JOIN:</strong> All rows from both tables</li><li><strong>SELF JOIN:</strong> A table joined with itself</li><li><strong>CROSS JOIN:</strong> Cartesian product — all combinations</li></ul>" },
+
+  { topic:"query", pill:"pill-query", label:"Queries / Joins",
+    q:"What is the difference between UNION and UNION ALL?",
+    a:"<ul><li><strong>UNION:</strong> Combines result sets of two SELECT queries and <em>removes duplicates</em>. Slower due to distinct sort.</li><li><strong>UNION ALL:</strong> Combines result sets and <em>keeps all duplicates</em>. Faster.</li></ul>Both require the same number of columns and compatible data types." },
+
+  { topic:"query", pill:"pill-query", label:"Queries / Joins",
+    q:"What is a subquery? What types exist?",
+    a:"A <strong>subquery</strong> is a SELECT statement nested inside another SQL statement.<ul><li><strong>Nested (Non-correlated):</strong> Inner query executes <em>once</em>, independently of the outer query</li><li><strong>Correlated:</strong> Inner query executes <em>once per row</em> of the outer query, referencing outer query's columns</li><li><strong>Scalar:</strong> Returns a single value</li><li><strong>Inline view:</strong> Used in FROM clause</li></ul>" },
+
+  { topic:"query", pill:"pill-query", label:"Queries / Joins",
+    q:"What is the difference between ANY and ALL operators?",
+    a:"Both are used with subqueries to compare a value against a set of values:<ul><li><strong>ANY:</strong> Condition is true if it holds for <em>at least one</em> value in the subquery result. <code>CGPA > ANY(...)</code> — greater than the minimum.</li><li><strong>ALL:</strong> Condition is true only if it holds for <em>every</em> value in the subquery result. <code>CGPA > ALL(...)</code> — greater than the maximum.</li></ul>" },
+
+  { topic:"query", pill:"pill-query", label:"Queries / Joins",
+    q:"What is the difference between INTERSECT and MINUS?",
+    a:"<ul><li><strong>INTERSECT:</strong> Returns rows that are <em>common</em> to both SELECT queries (like set intersection ∩)</li><li><strong>MINUS (EXCEPT):</strong> Returns rows that are in the <em>first</em> SELECT but <em>not in the second</em> (like set difference −)</li></ul>Both require same number of columns and compatible types." },
+
+  { topic:"query", pill:"pill-query", label:"Queries / Joins",
+    q:"What is a correlated subquery? How is it different from a nested subquery?",
+    a:"A <strong>correlated subquery</strong> references a column from the <em>outer query</em>, so it re-executes for <em>every row</em> processed by the outer query. It is dependent on the outer query.<br><br>A <strong>nested (non-correlated) subquery</strong> is completely independent — it runs <em>once</em> and its result is used by the outer query. Correlated subqueries are slower but more flexible." },
+
+  // ── AGGREGATE / VIEWS ─────────────────────────
+  { topic:"agg", pill:"pill-agg", label:"Aggregate / Views",
+    q:"What are aggregate functions in SQL? List them.",
+    a:"Aggregate functions operate on a set of rows and return a single value:<ul><li><code>COUNT(*)</code> — number of rows</li><li><code>SUM(col)</code> — total of numeric column</li><li><code>AVG(col)</code> — average value</li><li><code>MAX(col)</code> — maximum value</li><li><code>MIN(col)</code> — minimum value</li></ul>They are used with <code>GROUP BY</code> and cannot appear in WHERE (use HAVING instead)." },
+
+  { topic:"agg", pill:"pill-agg", label:"Aggregate / Views",
+    q:"What is GROUP BY? Give an example.",
+    a:"<strong>GROUP BY</strong> groups rows sharing the same value in specified columns so that aggregate functions can be applied to each group.<br><br>Example: <code>SELECT Branch, AVG(CGPA) FROM Student GROUP BY Branch;</code> — gives average CGPA for each branch separately." },
+
+  { topic:"agg", pill:"pill-agg", label:"Aggregate / Views",
+    q:"What is a View in SQL? What are its advantages?",
+    a:"A <strong>View</strong> is a <em>virtual table</em> defined by a stored SELECT query. It does not physically store data — it retrieves data from base tables dynamically.<br>Advantages:<ul><li><strong>Security:</strong> Restrict access to sensitive columns</li><li><strong>Simplicity:</strong> Hide complex joins/queries</li><li><strong>Data abstraction:</strong> Show only relevant data</li><li><strong>Logical independence:</strong> App doesn't need to change if base table changes</li></ul>" },
+
+  { topic:"agg", pill:"pill-agg", label:"Aggregate / Views",
+    q:"Can we perform INSERT/UPDATE/DELETE on a View?",
+    a:"Yes, but with restrictions. A view is <strong>updatable</strong> only if:<ul><li>It is based on a <em>single table</em></li><li>It does not use DISTINCT, GROUP BY, HAVING, aggregate functions, or set operators</li><li>All NOT NULL columns of the base table are included</li></ul>If a view is based on multiple tables or has complex expressions, DML operations are generally <strong>not allowed</strong>." },
+
+  { topic:"agg", pill:"pill-agg", label:"Aggregate / Views",
+    q:"What is WITH CHECK OPTION in a View?",
+    a:"<code>WITH CHECK OPTION</code> ensures that any <code>INSERT</code> or <code>UPDATE</code> through the view <em>satisfies the view's WHERE condition</em>. If the operation would produce a row not visible through the view, it is rejected.<br>Example: A view showing students with CGPA > 8 with CHECK OPTION won't allow inserting a student with CGPA = 6." },
+
+  // ── TRIGGERS ──────────────────────────────────
+  { topic:"trig", pill:"pill-trig", label:"Triggers",
+    q:"What is a trigger in PL/SQL?",
+    a:"A <strong>Trigger</strong> is a stored PL/SQL block that is <em>automatically executed (fired)</em> when a specific event (INSERT, UPDATE, DELETE) occurs on a table or view. Triggers are used for enforcing business rules, auditing changes, and maintaining data integrity — without explicit calls." },
+
+  { topic:"trig", pill:"pill-trig", label:"Triggers",
+    q:"What is the difference between BEFORE and AFTER triggers?",
+    a:"<ul><li><strong>BEFORE trigger:</strong> Fires <em>before</em> the DML operation. Useful for validation, modifying :NEW values before they are written, or cancelling an operation.</li><li><strong>AFTER trigger:</strong> Fires <em>after</em> the DML operation completes. Useful for auditing, logging, or cascading updates to other tables.</li></ul>" },
+
+  { topic:"trig", pill:"pill-trig", label:"Triggers",
+    q:"What is the difference between row-level and statement-level triggers?",
+    a:"<ul><li><strong>Row-level trigger</strong> (FOR EACH ROW): Fires <em>once per affected row</em>. Has access to :NEW and :OLD pseudo-records for each individual row.</li><li><strong>Statement-level trigger:</strong> Fires <em>once per DML statement</em>, regardless of how many rows are affected. Does NOT have access to :NEW / :OLD values.</li></ul>" },
+
+  { topic:"trig", pill:"pill-trig", label:"Triggers",
+    q:"What are :NEW and :OLD pseudo-records in a trigger?",
+    a:"These are special records available in row-level triggers:<ul><li><strong>:NEW</strong> — holds the <em>new values</em> being inserted or updated</li><li><strong>:OLD</strong> — holds the <em>previous values</em> before update or deletion</li></ul>For INSERT: only :NEW is available. For DELETE: only :OLD is available. For UPDATE: both are available." },
+
+  { topic:"trig", pill:"pill-trig", label:"Triggers",
+    q:"How do you prevent a DML operation inside a trigger?",
+    a:"Use <code>RAISE_APPLICATION_ERROR</code> inside a <strong>BEFORE trigger</strong> to raise an error and abort the operation.<br><br>Example:<br><code>IF :OLD.CGPA > 9.5 THEN<br>&nbsp;&nbsp;RAISE_APPLICATION_ERROR(-20001, 'Cannot delete topper!');<br>END IF;</code><br><br>Error numbers must be between -20000 and -20999 for user-defined errors." },
+
+  { topic:"trig", pill:"pill-trig", label:"Triggers",
+    q:"What is a mutating table error in triggers?",
+    a:"A <strong>mutating table error (ORA-04091)</strong> occurs when a row-level trigger tries to <em>query or modify the same table</em> that fired the trigger. Since the table is in the middle of being modified, Oracle prevents this to avoid inconsistent results. Solutions include using statement-level triggers, compound triggers, or temporary tables." },
+
+  // ── PROCEDURES ────────────────────────────────
+  { topic:"proc", pill:"pill-proc", label:"Procedures",
+    q:"What is a stored procedure? What are its advantages?",
+    a:"A <strong>Stored Procedure</strong> is a named, precompiled PL/SQL block stored in the database and executed by calling its name.<br>Advantages:<ul><li><strong>Performance:</strong> Precompiled, faster execution</li><li><strong>Reusability:</strong> Called multiple times from different programs</li><li><strong>Security:</strong> Users can execute without direct table access</li><li><strong>Modularity:</strong> Complex logic split into manageable units</li><li><strong>Reduced network traffic:</strong> Single call executes multiple SQL statements</li></ul>" },
+
+  { topic:"proc", pill:"pill-proc", label:"Procedures",
+    q:"What are IN, OUT, and IN OUT parameters in a procedure?",
+    a:"<ul><li><strong>IN:</strong> Passes a value <em>into</em> the procedure (read-only inside). Default mode.</li><li><strong>OUT:</strong> Returns a value <em>back to the caller</em> (write-only inside, starts as NULL).</li><li><strong>IN OUT:</strong> Passes a value in AND returns a modified value out (read-write).</li></ul>" },
+
+  { topic:"proc", pill:"pill-proc", label:"Procedures",
+    q:"What is the difference between a procedure and a function?",
+    a:"<table style='font-size:13px;width:100%;border-collapse:collapse'><tr><td style='padding:4px 8px;border:1px solid #cde'><strong>Procedure</strong></td><td style='padding:4px 8px;border:1px solid #cde'><strong>Function</strong></td></tr><tr><td style='padding:4px 8px;border:1px solid #cde'>May or may not return value</td><td style='padding:4px 8px;border:1px solid #cde'>Must return exactly one value</td></tr><tr><td style='padding:4px 8px;border:1px solid #cde'>Called with EXEC</td><td style='padding:4px 8px;border:1px solid #cde'>Called in SELECT/expressions</td></tr><tr><td style='padding:4px 8px;border:1px solid #cde'>Can have DML</td><td style='padding:4px 8px;border:1px solid #cde'>DML restricted in SQL context</td></tr></table>" },
+
+  { topic:"proc", pill:"pill-proc", label:"Procedures",
+    q:"What is exception handling in PL/SQL?",
+    a:"Exception handling in PL/SQL catches runtime errors using the <code>EXCEPTION</code> block.<br>Common predefined exceptions:<ul><li><code>NO_DATA_FOUND</code> – SELECT returned no rows</li><li><code>TOO_MANY_ROWS</code> – SELECT returned more than one row</li><li><code>DUP_VAL_ON_INDEX</code> – duplicate primary key</li><li><code>ZERO_DIVIDE</code> – division by zero</li><li><code>OTHERS</code> – catches any unhandled exception</li></ul>" },
+
+  { topic:"proc", pill:"pill-proc", label:"Procedures",
+    q:"What is %TYPE and %ROWTYPE in PL/SQL?",
+    a:"<ul><li><strong>%TYPE:</strong> Declares a variable with the <em>same data type as a specific column</em>. E.g., <code>v_name Student.Name%TYPE;</code> — automatically matches the column type.</li><li><strong>%ROWTYPE:</strong> Declares a record variable with the <em>same structure as an entire row</em> of a table. E.g., <code>v_stu Student%ROWTYPE;</code> — can hold all columns of Student.</li></ul>Both ensure type compatibility and automatic adjustment when table structure changes." },
+
+  // ── CURSORS ───────────────────────────────────
+  { topic:"cursor", pill:"pill-cursor", label:"Cursors",
+    q:"What is a cursor in PL/SQL? Why is it needed?",
+    a:"A <strong>Cursor</strong> is a pointer to the <em>private SQL area (context area)</em> in memory where Oracle stores information about a SQL statement's processing. It is needed when a SELECT returns <strong>multiple rows</strong> — PL/SQL variables can hold only one row at a time, so a cursor allows row-by-row (iterative) processing." },
+
+  { topic:"cursor", pill:"pill-cursor", label:"Cursors",
+    q:"What is the difference between implicit and explicit cursors?",
+    a:"<ul><li><strong>Implicit Cursor:</strong> Automatically created by Oracle for every DML statement and single-row SELECT. Managed by Oracle. Attributes accessible via <code>SQL%FOUND</code>, <code>SQL%ROWCOUNT</code> etc.</li><li><strong>Explicit Cursor:</strong> Manually declared and controlled by the programmer using DECLARE, OPEN, FETCH, and CLOSE. Used for multi-row SELECT queries.</li></ul>" },
+
+  { topic:"cursor", pill:"pill-cursor", label:"Cursors",
+    q:"What are the four steps in using an explicit cursor?",
+    a:"<ol style='padding-left:18px'><li><strong>DECLARE:</strong> Define the cursor with a SELECT statement</li><li><strong>OPEN:</strong> Execute the SELECT; create the active set of rows</li><li><strong>FETCH:</strong> Retrieve one row at a time into variables</li><li><strong>CLOSE:</strong> Release the cursor and free resources</li></ol>Always close cursors after use to avoid memory leaks." },
+
+  { topic:"cursor", pill:"pill-cursor", label:"Cursors",
+    q:"What are cursor attributes? List them.",
+    a:"Cursor attributes give information about the cursor's state:<ul><li><code>%FOUND</code> — TRUE if the last FETCH returned a row</li><li><code>%NOTFOUND</code> — TRUE if the last FETCH returned no row (use to exit loop)</li><li><code>%ROWCOUNT</code> — number of rows fetched so far</li><li><code>%ISOPEN</code> — TRUE if the cursor is currently open</li></ul>For implicit cursors, prefix with <code>SQL</code> (e.g., <code>SQL%ROWCOUNT</code>)." },
+
+  { topic:"cursor", pill:"pill-cursor", label:"Cursors",
+    q:"What is a cursor FOR loop? What are its advantages?",
+    a:"A <strong>Cursor FOR Loop</strong> automatically handles OPEN, FETCH, and CLOSE — the programmer only writes the processing logic.<br><br><code>FOR rec IN cursor_name LOOP ... END LOOP;</code><br><br>Advantages: cleaner code, no need to manually open/close, automatically exits when no more rows, less chance of resource leaks." },
+
+  { topic:"cursor", pill:"pill-cursor", label:"Cursors",
+    q:"What is a REF CURSOR? When is it used?",
+    a:"A <strong>REF CURSOR</strong> is a cursor variable — a pointer that can be assigned different queries at runtime. It is a <em>dynamic cursor</em>.<br><br>Used when: the query to be executed is not known until runtime, or when passing a cursor as a parameter between procedures/functions, or in Java/JDBC applications to return result sets from stored procedures." },
+
+  { topic:"cursor", pill:"pill-cursor", label:"Cursors",
+    q:"What is a parameterized cursor?",
+    a:"A <strong>parameterized cursor</strong> accepts parameters at the time of OPEN, making the cursor reusable with different filter values.<br><br>Example:<br><code>CURSOR c(p_branch VARCHAR2) IS<br>&nbsp;&nbsp;SELECT * FROM Student WHERE Branch = p_branch;<br>OPEN c('CSE');</code><br><br>This allows the same cursor to be used for 'CSE', 'ECE', etc., without redefining it." },
+];
+
+// ── RENDER ──
+function pillClass(topic) {
+  return 'pill-'+topic;
+}
+
+function buildCard(q, idx) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.dataset.topic = q.topic;
+  card.dataset.q = q.q.toLowerCase();
+  card.innerHTML = `
+    <div class="card-top">
+      <span class="q-num">#${String(idx+1).padStart(2,'0')}</span>
+      <span class="topic-pill ${q.pill}">${q.label}</span>
+    </div>
+    <div class="q-body">
+      <div class="question">${q.q}</div>
+    </div>
+    <button class="toggle-btn" onclick="toggleAnswer(this)">
+      Show Answer <span class="arrow">▼</span>
+    </button>
+    <div class="answer">${q.a}</div>
+  `;
+  return card;
+}
+
+const grid = document.getElementById('grid');
+questions.forEach((q,i) => grid.appendChild(buildCard(q,i)));
+
+function toggleAnswer(btn) {
+  const ans = btn.nextElementSibling;
+  const open = ans.classList.contains('visible');
+  ans.classList.toggle('visible', !open);
+  btn.classList.toggle('open', !open);
+  btn.innerHTML = (open ? 'Show Answer' : 'Hide Answer') + ' <span class="arrow">▼</span>';
+}
+
+// ── FILTER ──
+let activeFilter = 'all';
+let searchTerm = '';
+
+function applyFilter() {
+  const cards = grid.querySelectorAll('.card');
+  let shown = 0;
+  cards.forEach(card => {
+    const topicMatch = activeFilter === 'all' || card.dataset.topic === activeFilter;
+    const searchMatch = card.dataset.q.includes(searchTerm);
+    const show = topicMatch && searchMatch;
+    card.classList.toggle('hidden', !show);
+    if (show) shown++;
+  });
+  document.getElementById('countLabel').textContent = `Showing ${shown} question${shown!==1?'s':''}`;
+  document.getElementById('totalCount').textContent = shown;
+  document.getElementById('emptyState').classList.toggle('show', shown === 0);
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.filter;
+    applyFilter();
+  });
+});
+
+document.getElementById('searchBox').addEventListener('input', e => {
+  searchTerm = e.target.value.toLowerCase().trim();
+  applyFilter();
+});
+</script>
+</body>
+</html>
